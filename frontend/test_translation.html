@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Test - LandCoverAI</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; font-size: 16px; }
+        .output { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; }
+        .table { margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 10px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+
+<h1>LandCoverAI Translation Test</h1>
+
+<div class="test-section">
+    <h2>Test Current Language & Translations</h2>
+    <button onclick="testCurrentLang()">Check Current Language</button>
+    <button onclick="testTranslationKey('soil_label')">Test 'soil_label'</button>
+    <button onclick="testTranslationKey('temp_label')">Test 'temp_label'</button>
+    <button onclick="testAllLabels()">Test All Field Labels</button>
+    <div class="output" id="langOutput"></div>
+</div>
+
+<div class="test-section">
+    <h2>Language Switcher (Manual)</h2>
+    <button onclick="setLang('en')">English</button>
+    <button onclick="setLang('te')">తెలుగు (Telugu)</button>
+    <button onclick="setLang('hi')">हिन्दी (Hindi)</button>
+    <button onclick="setLang('ta')">தமிழ் (Tamil)</button>
+    <button onclick="setLang('bn')">বাংলা (Bengali)</button>
+    <button onclick="setLang('ml')">മലയാളം (Malayalam)</button>
+    <div class="output" id="switchOutput"></div>
+</div>
+
+<div class="test-section">
+    <h2>Field Labels in Current Language</h2>
+    <div id="labelDisplay" class="table"></div>
+</div>
+
+<div class="test-section">
+    <h2>Console Logs</h2>
+    <p>Open browser console (F12) to see detailed logs from predict.js translation flow</p>
+</div>
+
+<script src="js/i18n_translations.js"></script>
+<script src="js/i18n.js"></script>
+
+<script>
+function testCurrentLang() {
+    const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'Not available';
+    const output = document.getElementById('langOutput');
+    output.textContent = `Current Language: ${lang}`;
+    console.log('[test] Current Language:', lang);
+}
+
+function testTranslationKey(key) {
+    const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'unknown';
+    const val = typeof t === 'function' ? t(key) : 'Not available';
+    const output = document.getElementById('langOutput');
+    output.textContent = `Language: ${lang}\nKey: '${key}'\nValue: "${val}"`;
+    console.log(`[test] t('${key}') = `, val);
+}
+
+function testAllLabels() {
+    const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'unknown';
+    const labels = [
+        'soil_label', 'temp_label', 'rain_label', 'ph_label', 'season_label', 
+        'fert_label', 'region_label', 'practice_label',
+        'tier_best_fit_label', 'tier_good_alternative_label', 'tier_worth_exploring_label'
+    ];
+    
+    let html = '<table><tr><td><strong>Label Key</strong></td><td><strong>Value</strong></td></tr>';
+    labels.forEach(key => {
+        const val = typeof t === 'function' ? t(key) : 'N/A';
+        html += `<tr><td>${key}</td><td>${val}</td></tr>`;
+        console.log(`[test] t('${key}') = "${val}"`);
+    });
+    html += '</table>';
+    
+    document.getElementById('labelDisplay').innerHTML = html;
+    document.getElementById('switchOutput').textContent = `Checked ${labels.length} labels in language: ${lang}`;
+}
+
+// Listen for language change event
+window.addEventListener('landcoverai:language-changed', (event) => {
+    const lang = event.detail?.lang || 'unknown';
+    console.log('[test] Language changed event received:', lang);
+    document.getElementById('switchOutput').textContent = `Language changed to: ${lang}`;
+    // Auto-test all labels after change
+    setTimeout(() => testAllLabels(), 100);
+});
+
+// Initial test
+console.log('[test] i18n loaded, running initial tests...');
+testCurrentLang();
+testAllLabels();
+</script>
+
+</body>
+</html>
